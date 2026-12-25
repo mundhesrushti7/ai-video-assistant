@@ -35,7 +35,7 @@ export default function Upload() {
         <label className="drop" onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); setFile(e.dataTransfer.files[0] || null); }}>
           <h2>{file ? file.name : "Drop a video or audio file"}</h2>
-          <p className="muted">or click to choose one (up to 500 MB)</p>
+          <p className="muted">Zoom, Meet, Teams or phone recordings · up to 500 MB and 2 hours</p>
           <input type="file" accept="audio/*,video/*,.mkv" className="hidden"
             onChange={(e) => setFile(e.target.files[0] || null)} />
         </label>

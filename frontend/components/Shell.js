@@ -7,9 +7,22 @@ import { api } from "../lib/api";
 export default function Shell({ children }) {
   const path = usePathname();
   const [meetings, setMeetings] = useState([]);
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
-    api("/meetings").then(setMeetings).catch(() => {});
+    try { setOpen(localStorage.getItem("sidebar") !== "closed"); } catch {}
+  }, []);
+
+  function toggleSidebar() {
+    setOpen(!open);
+    try { localStorage.setItem("sidebar", open ? "closed" : "open"); } catch {}
+  }
+
+  useEffect(() => {
+    const load = () => api("/meetings").then(setMeetings).catch(() => {});
+    load();
+    window.addEventListener("meetings-changed", load);
+    return () => window.removeEventListener("meetings-changed", load);
   }, [path]);
 
   function toggleTheme() {
@@ -19,7 +32,7 @@ export default function Shell({ children }) {
   }
 
   return (
-    <div className="shell">
+    <div className={`shell ${open ? "" : "closed"}`}>
       <nav className="glass sidebar">
         <strong className="brand">Recap AI</strong>
         <Link href="/" className="button primary">+ New analysis</Link>
@@ -32,6 +45,10 @@ export default function Shell({ children }) {
         ))}
       </nav>
       <div className="content">
+        <button className="button theme menu" onClick={toggleSidebar} aria-expanded={open}
+          aria-label={open ? "Hide sidebar" : "Show sidebar"} title={open ? "Hide sidebar" : "Show sidebar"}>
+          {open ? "«" : "»"}
+        </button>
         <header className="topbar">
           <button className="button theme" onClick={toggleTheme}
             aria-label="Switch light or dark mode" title="Switch light or dark mode">◐</button>
