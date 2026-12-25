@@ -84,7 +84,7 @@ def duration_seconds(path: Path) -> float:
         return wav.getnframes() / wav.getframerate()
 
 
-def transcribe(chunks: list[Path], language: str = "english") -> list[dict]:
+def transcribe(chunks: list[Path], language: str = "english", on_chunk=None) -> list[dict]:
     language = language.lower()
     if language not in LANGUAGES:
         raise ValueError(f"Language must be one of: {', '.join(LANGUAGES)}")
@@ -93,6 +93,8 @@ def transcribe(chunks: list[Path], language: str = "english") -> list[dict]:
     segments, offset = [], 0.0
     for number, chunk in enumerate(chunks, 1):
         print(f"Transcribing chunk {number}/{len(chunks)}...")
+        if on_chunk:
+            on_chunk(number, len(chunks))
         segments += engine(chunk, offset)
         offset += duration_seconds(chunk)
 

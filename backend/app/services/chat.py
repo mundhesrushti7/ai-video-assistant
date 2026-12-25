@@ -78,10 +78,14 @@ def store(meeting_id: str) -> Chroma:
     )
 
 
-def index_meeting(segments: list[dict]) -> str:
-    meeting_id = uuid.uuid4().hex
+def index_meeting(segments: list[dict], meeting_id: str | None = None) -> str:
+    meeting_id = meeting_id or uuid.uuid4().hex
     store(meeting_id).add_documents(windows(segments))
     return meeting_id
+
+
+def delete_meeting(meeting_id: str) -> None:
+    store(meeting_id).delete_collection()
 
 
 PROMPT = ChatPromptTemplate.from_messages([
