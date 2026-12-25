@@ -1,0 +1,60 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { api } from "../lib/api";
+
+export default function Upload() {
+  const router = useRouter();
+  const [file, setFile] = useState(null);
+  const [url, setUrl] = useState("");
+  const [language, setLanguage] = useState("english");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function analyse() {
+    if (!file && !url.trim()) return setError("Add a file or a YouTube link.");
+    const body = new FormData();
+    body.append("language", language);
+    if (file) body.append("file", file);
+    else body.append("url", url);
+    setBusy(true);
+    setError("");
+    try {
+      const { id } = await api("/meetings", { method: "POST", body });
+      router.push(`/meetings/${id}`);
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="center">
+      <h1>New analysis</h1>
+      <section className="glass card">
+        <label className="drop" onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { e.preventDefault(); setFile(e.dataTransfer.files[0] || null); }}>
+          <h2>{file ? file.name : "Drop a video or audio file"}</h2>
+          <p className="muted">or click to choose one (up to 500 MB)</p>
+          <input type="file" accept="audio/*,video/*,.mkv" className="hidden"
+            onChange={(e) => setFile(e.target.files[0] || null)} />
+        </label>
+        {file && <button className="button" onClick={() => setFile(null)}>Remove file</button>}
+        <label htmlFor="url">Or paste a YouTube link</label>
+        <input id="url" value={url} disabled={!!file} onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://youtube.com/watch?v=…" />
+        <p>Spoken language</p>
+        <div className="row">
+          {[["english", "English only"], ["hinglish", "Hindi + English"]].map(([value, label]) => (
+            <button key={value} aria-pressed={language === value} onClick={() => setLanguage(value)}
+              className={`button ${language === value ? "primary" : ""}`}>{label}</button>
+          ))}
+        </div>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="button primary" disabled={busy} onClick={analyse}>
+          {busy ? "Uploading…" : "Analyse meeting"}
+        </button>
+      </section>
+    </div>
+  );
+}
