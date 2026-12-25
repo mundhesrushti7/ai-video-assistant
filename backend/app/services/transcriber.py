@@ -10,7 +10,8 @@ import requests
 from pydub import AudioSegment
 
 SARVAM_URL = "https://api.sarvam.ai/speech-to-text"
-SARVAM_PIECE_SECONDS = 25  # the REST API accepts at most 30 seconds
+# Short pieces give finer timestamps (the REST API accepts at most 30 seconds).
+SARVAM_PIECE_SECONDS = 12
 LANGUAGES = ("english", "hinglish")
 
 
@@ -35,16 +36,29 @@ def transcribe_whisper(path: Path, offset: float) -> list[dict]:
     ]
 
 
+def quiet_cuts(audio: AudioSegment) -> list[tuple[int, int]]:
+    """Split at the quietest point near each limit, so words are not cut in half."""
+    limit, search, step = SARVAM_PIECE_SECONDS * 1000, 4000, 100
+    pieces, start = [], 0
+    while len(audio) - start > limit:
+        options = range(start + limit - search, start + limit, step)
+        end = min(options, key=lambda t: audio[t : t + 200].rms) + 100
+        pieces.append((start, end))
+        start = end
+    pieces.append((start, len(audio)))
+    return pieces
+
+
 def transcribe_sarvam(path: Path, offset: float) -> list[dict]:
-    """Translate to English. Timestamps mark each 25-second piece."""
+    """Translate to English. Timestamps mark each short piece."""
     key = os.getenv("SARVAM_API_KEY")
     if not key:
         raise RuntimeError("SARVAM_API_KEY is not set in backend/.env")
 
     audio = AudioSegment.from_wav(path)
     segments = []
-    for start_ms in range(0, len(audio), SARVAM_PIECE_SECONDS * 1000):
-        piece = audio[start_ms : start_ms + SARVAM_PIECE_SECONDS * 1000]
+    for start_ms, end_ms in quiet_cuts(audio):
+        piece = audio[start_ms:end_ms]
         buffer = io.BytesIO()
         piece.export(buffer, format="wav")
 

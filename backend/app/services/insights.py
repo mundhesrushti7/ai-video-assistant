@@ -26,7 +26,9 @@ class Insights(BaseModel):
     title: str = Field(description="At most 8 words")
     summary: list[str] = Field(description="Short bullet points")
     action_items: list[ActionItem] = Field(description="Empty if there are none")
-    decisions: list[str] = Field(description="Empty if there are none")
+    decisions: list[str] = Field(
+        description="Plans, dates and choices stated as settled, e.g. 'Launch is on Monday'"
+    )
     open_questions: list[str] = Field(description="Empty if there are none")
 
 

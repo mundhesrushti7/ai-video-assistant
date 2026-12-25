@@ -13,7 +13,6 @@ requests
 
 # LLM and RAG
 langchain-core
-langchain-community
 langchain-text-splitters
 langchain-groq
 langchain-chroma
