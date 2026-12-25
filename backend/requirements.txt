@@ -5,7 +5,7 @@ python-multipart
 python-dotenv
 
 # Audio and transcription (FFmpeg must be installed separately)
-yt-dlp
+yt-dlp[default]
 pydub
 audioop-lts; python_version >= "3.13"
 openai-whisper
