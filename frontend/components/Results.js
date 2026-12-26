@@ -94,7 +94,7 @@ export default function Results({ meeting }) {
           <button className="button primary" onClick={() => setChatOpen(!chatOpen)} aria-expanded={chatOpen}>✦ Ask AI</button>
         </div>
         <p role="status" className="muted">{notice}</p>
-        {meeting.media ? <video ref={player} className="player" controls src={`${API}/api/meetings/${meeting.id}/media`} />
+        {meeting.media ? <video ref={player} className="player" controls src={`${API}/api/meetings/${meeting.id}/media?key=${meeting.media_key}`} />
           : video ? <iframe ref={player} className="player" title="Video" allow="autoplay; fullscreen"
               src={`https://www.youtube.com/embed/${video}?enablejsapi=1`} /> : null}
         <section className="card solid">

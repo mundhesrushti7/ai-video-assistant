@@ -9,6 +9,19 @@ export default function Shell({ children }) {
   const path = usePathname();
   const [meetings, setMeetings] = useState([]);
   const [open, setOpen] = useState(true);
+  const [locked, setLocked] = useState(false);
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    const lock = () => setLocked(true);
+    window.addEventListener("need-password", lock);
+    return () => window.removeEventListener("need-password", lock);
+  }, []);
+
+  function unlock() {
+    try { localStorage.setItem("password", password.trim()); } catch {}
+    window.location.reload();
+  }
 
   useEffect(() => {
     try { setOpen(localStorage.getItem("sidebar") !== "closed"); } catch {}
@@ -57,7 +70,19 @@ export default function Shell({ children }) {
           <button className="button theme" onClick={toggleTheme}
             aria-label="Switch light or dark mode" title="Switch light or dark mode"><ThemeIcon /></button>
         </header>
-        <main>{children}</main>
+        <main>
+          {locked ? (
+            <div className="center">
+              <section className="glass card">
+                <h2>Enter the access password</h2>
+                <input type="password" aria-label="Password" value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && unlock()} />
+                <button className="button primary" onClick={unlock}>Unlock</button>
+              </section>
+            </div>
+          ) : children}
+        </main>
       </div>
     </div>
   );

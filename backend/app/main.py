@@ -1,4 +1,5 @@
 import logging
+import os
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,6 +11,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app import db, pipeline
+from app.auth import media_key, require_password
 from app.services import chat
 from app.services.transcriber import LANGUAGES
 
@@ -28,7 +30,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AI Video Assistant API", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],
+app.middleware("http")(require_password)  # added first, so CORS still wraps its replies
+ORIGINS = ["http://localhost:3000"] + [
+    o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
 
 
@@ -96,7 +102,7 @@ def list_meetings():
 
 @app.get("/api/meetings/{meeting_id}")
 def get_meeting(meeting_id: str):
-    return find(meeting_id)
+    return {**find(meeting_id), "media_key": media_key(meeting_id)}
 
 
 @app.get("/api/meetings/{meeting_id}/media")

@@ -50,3 +50,22 @@ def test_failure_is_reported(client, monkeypatch):
     meeting_id = client.post("/api/meetings", data={"url": "https://youtu.be/abc"}).json()["id"]
     meeting = client.get(f"/api/meetings/{meeting_id}").json()
     assert meeting["status"] == "failed" and "No speech" in meeting["error"]
+
+
+def test_password_protects_the_api(client, monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "s3cret")
+    headers = {"X-App-Password": "s3cret"}
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/meetings").status_code == 401
+    assert client.get("/api/meetings", headers=headers).status_code == 200
+    made = client.post("/api/meetings", headers=headers, files={"file": ("a.mp3", b"data")})
+    url = f"/api/meetings/{made.json()['id']}"
+    key = client.get(url, headers=headers).json()["media_key"]
+    assert client.get(url + "/media").status_code == 401
+    assert client.get(url + f"/media?key={key}").content == b"data"
+
+
+def test_tunnel_without_password_is_refused(client, monkeypatch):
+    monkeypatch.delenv("APP_PASSWORD", raising=False)
+    response = client.get("/api/meetings", headers={"X-Forwarded-For": "1.2.3.4"})
+    assert response.status_code == 503
