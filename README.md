@@ -1,7 +1,17 @@
-﻿# MinuteMind
+# MinuteMind
 
 Turn meeting recordings and YouTube videos into transcripts, summaries, action items and answers.
 
+**Live demo:** https://ai-video-assistant-jet.vercel.app
+
+The password is available on request. The backend runs on my own computer, so the demo works only while it is online.
+
+## Try it
+
+1. Open the live demo and enter the password.
+2. Upload a recording or paste a YouTube link, and choose the spoken language.
+3. Click **Analyse meeting** and wait for the results.
+4. Read the summary and action items, click timestamps, or ask a question under **Ask AI**.
 
 ## Features
 
@@ -53,9 +63,19 @@ npm run dev
 
 Open http://localhost:3000. Run backend tests with `pytest` inside `backend`.
 
+## Going live
+
+The frontend is hosted on Vercel and reaches the local backend through ngrok.
+
+1. In `backend/.env`, set `APP_PASSWORD` and `ALLOWED_ORIGINS` (the Vercel address).
+2. In Vercel, set the root directory to `frontend` and `NEXT_PUBLIC_API_URL` to the ngrok domain, then deploy.
+3. Start the backend: `uvicorn app.main:app`
+4. Start the tunnel: `ngrok http 8000`
+
 ## Limitations
 
-- No user accounts: run it locally, not as a public service
+- One shared password, no individual user accounts
+- The live demo depends on a personal computer being online
 - Transcription is slow on a CPU
 - Hindi + English timestamps are approximate
 - AI output can be wrong; check important points against the recording
@@ -63,4 +83,4 @@ Open http://localhost:3000. Run backend tests with `pytest` inside `backend`.
 
 ## Future improvements
 
-In-browser meeting recording, speaker names and live captions.
+A public sample demo, in-browser meeting recording, speaker names and live captions.
