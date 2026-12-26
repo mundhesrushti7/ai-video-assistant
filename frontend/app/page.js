@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Brand } from "../components/Icons";
 import { api } from "../lib/api";
 
 export default function Upload() {
@@ -30,7 +31,11 @@ export default function Upload() {
 
   return (
     <div className="center">
-      <h1>New analysis</h1>
+      <header className="hero">
+        <Brand big />
+        <h1>Every meeting, <span className="mark">in a nutshell.</span></h1>
+        <p className="muted">Transcripts, action items and answers from your recordings.</p>
+      </header>
       <section className="glass card">
         <label className="drop" onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); setFile(e.dataTransfer.files[0] || null); }}>

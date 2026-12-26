@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { Brand, MenuIcon, ThemeIcon } from "./Icons";
 
 export default function Shell({ children }) {
   const path = usePathname();
@@ -34,7 +35,7 @@ export default function Shell({ children }) {
   return (
     <div className={`shell ${open ? "" : "closed"}`}>
       <nav className="glass sidebar">
-        <strong className="brand">Recap AI</strong>
+        <Brand />
         <Link href="/" className="button primary">+ New analysis</Link>
         <p className="muted">Recent meetings</p>
         {meetings.map((m) => (
@@ -45,13 +46,16 @@ export default function Shell({ children }) {
         ))}
       </nav>
       <div className="content">
-        <button className="button theme menu" onClick={toggleSidebar} aria-expanded={open}
-          aria-label={open ? "Hide sidebar" : "Show sidebar"} title={open ? "Hide sidebar" : "Show sidebar"}>
-          {open ? "«" : "»"}
-        </button>
+        <div className="lead">
+          <button className="button menu" onClick={toggleSidebar} aria-expanded={open}
+            aria-label={open ? "Hide sidebar" : "Show sidebar"}>
+            {open ? "Hide" : "Menu"} <MenuIcon />
+          </button>
+          {!open && <Brand />}
+        </div>
         <header className="topbar">
           <button className="button theme" onClick={toggleTheme}
-            aria-label="Switch light or dark mode" title="Switch light or dark mode">◐</button>
+            aria-label="Switch light or dark mode" title="Switch light or dark mode"><ThemeIcon /></button>
         </header>
         <main>{children}</main>
       </div>

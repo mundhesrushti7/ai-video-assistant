@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { API, api } from "../lib/api";
+import { SendIcon } from "./Icons";
 
 const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const youtubeId = (url) => url?.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
@@ -69,7 +70,8 @@ export default function Results({ meeting }) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob(
       [`# ${meeting.title}\n\n${notes.join("\n\n")}\n\n## Transcript\n\n${transcript}\n`], { type: "text/markdown" }));
-    link.download = "meeting-notes.md";
+    const name = meeting.title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    link.download = `${name || "meeting"}-notes-${new Date().toLocaleString("sv").replace(/\D+/g, "-")}.md`;
     link.click();
     URL.revokeObjectURL(link.href);
   }
@@ -140,7 +142,7 @@ export default function Results({ meeting }) {
           <div className="row nowrap">
             <input aria-label="Your question" placeholder="Ask about this meeting" value={question} maxLength={1000}
               onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ask(question)} />
-            <button className="button primary" aria-label="Send" disabled={asking} onClick={() => ask(question)}>↑</button>
+            <button className="button primary send" aria-label="Send" disabled={asking} onClick={() => ask(question)}><SendIcon /></button>
           </div>
         </aside>
       )}
