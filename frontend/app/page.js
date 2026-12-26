@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Brand } from "../components/Icons";
-import { api } from "../lib/api";
+import { upload } from "../lib/api";
 
 export default function Upload() {
   const router = useRouter();
@@ -11,6 +11,7 @@ export default function Upload() {
   const [language, setLanguage] = useState("english");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [percent, setPercent] = useState(0);
 
   async function analyse() {
     if (!file && !url.trim()) return setError("Add a file or a YouTube link.");
@@ -20,8 +21,9 @@ export default function Upload() {
     else body.append("url", url);
     setBusy(true);
     setError("");
+    setPercent(0);
     try {
-      const { id } = await api("/meetings", { method: "POST", body });
+      const { id } = await upload("/meetings", body, setPercent);
       router.push(`/meetings/${id}`);
     } catch (e) {
       setError(e.message);
@@ -57,7 +59,8 @@ export default function Upload() {
         </div>
         {error && <p role="alert" className="error">{error}</p>}
         <button className="button primary" disabled={busy} onClick={analyse}>
-          {busy ? "Uploading…" : "Analyse meeting"}
+          {!busy ? "Analyse meeting" : !file ? "Starting…"
+            : percent < 100 ? `Uploading… ${percent}%` : "Saving file…"}
         </button>
       </section>
     </div>

@@ -23,3 +23,27 @@ export async function api(path, options) {
   }
   return response.status === 204 ? null : response.json();
 }
+
+// fetch cannot report upload progress, so file uploads use XMLHttpRequest.
+export function upload(path, body, onProgress) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `${API}/api${path}`);
+    let password = "";
+    try { password = localStorage.getItem("password") || ""; } catch {}
+    request.setRequestHeader("X-App-Password", password);
+    request.setRequestHeader("ngrok-skip-browser-warning", "1");
+    request.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((100 * e.loaded) / e.total));
+    };
+    request.onerror = () => reject(new Error("Upload failed. Check the connection and that the backend is running."));
+    request.onload = () => {
+      let data = {};
+      try { data = JSON.parse(request.responseText); } catch {}
+      if (request.status === 401) window.dispatchEvent(new Event("need-password"));
+      if (request.status >= 200 && request.status < 300) resolve(data);
+      else reject(new Error(typeof data.detail === "string" ? data.detail : "Upload failed."));
+    };
+    request.send(body);
+  });
+}
